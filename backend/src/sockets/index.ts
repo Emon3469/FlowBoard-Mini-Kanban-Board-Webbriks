@@ -3,13 +3,10 @@ import { Server } from 'socket.io';
 import { boardEvents } from '../events/boardEvents';
 import { verifyAccessToken } from '../lib/auth';
 import { prisma } from '../lib/prisma';
+import { corsOriginCallback } from '../lib/cors';
 
 export function attachSockets(httpServer: HttpServer) {
-  const allowedOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:3000')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-  const io = new Server(httpServer, { cors: { origin: allowedOrigins, credentials: true } });
+  const io = new Server(httpServer, { cors: { origin: corsOriginCallback, credentials: true } });
 
   io.use((socket, next) => {
     try {

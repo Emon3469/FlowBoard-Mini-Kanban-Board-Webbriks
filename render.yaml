@@ -53,7 +53,9 @@ services:
       - key: PORT
         value: "4000"
       # Public URL of the frontend (for CORS). Set this to your Vercel frontend URL
-      # after deploying on Vercel (e.g., https://flowboard-web.vercel.app)
+      # after deploying on Vercel (e.g., https://flowboard-web.vercel.app).
+      # Comma-separated; `*` matches one hostname fragment, e.g.
+      # https://flowboard-web-*.vercel.app covers every preview deploy.
       - key: CORS_ORIGIN
         sync: false
       # Ask AI chatbot (Google Gemini). Server-side only.

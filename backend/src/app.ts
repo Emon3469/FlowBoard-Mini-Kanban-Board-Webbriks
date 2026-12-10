@@ -3,6 +3,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import { corsOriginCallback } from './lib/cors';
 import authRoutes from './modules/auth/auth.routes';
 import boardRoutes from './modules/boards/boards.routes';
 import columnRoutes from './modules/columns/columns.routes';
@@ -32,16 +33,7 @@ app.use(helmet());
 // the fetch dies as "Failed to fetch". Accept a comma-separated allowlist and
 // reflect the caller's origin when it matches. Requests with no Origin header
 // (curl, health checks, same-origin) are allowed.
-const allowedOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:3000')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-app.use(
-  cors({
-    origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)),
-    credentials: true,
-  }),
-);
+app.use(cors({ origin: corsOriginCallback, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, skip: (req) => req.path === '/health' }));
