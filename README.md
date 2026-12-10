@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app/">🌐 Live Demo</a> &nbsp;•&nbsp;
+  <a href="https://flow-board-mini-kanban-board-webbri.vercel.app/">🌐 Live Demo</a> &nbsp;•&nbsp;
   <a href="#demo-credentials">🔑 Demo Login</a> &nbsp;•&nbsp;
   <a href="#features">✨ Features</a> &nbsp;•&nbsp;
   <a href="#tech-stack">🛠 Tech Stack</a> &nbsp;•&nbsp;
@@ -19,7 +19,7 @@
 
 <br/>
 
-> **Live Application:** [https://flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app](https://flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app/)
+> **Live Application:** [https://flow-board-mini-kanban-board-webbri.vercel.app](https://flow-board-mini-kanban-board-webbri.vercel.app/)
 
 ---
 
@@ -267,7 +267,7 @@ Test coverage includes: registration & password hashing, invalid login handling,
 
 | Component | Platform | URL |
 |---|---|---|
-| **Frontend** | Vercel | [flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app](https://flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app/) |
+| **Frontend** | Vercel | [flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app](https://flow-board-mini-kanban-board-webbri.vercel.app/) |
 | **Backend API** | Render | `flowboard-api-jl9w.onrender.com` |
 | **Database** | Render | Managed PostgreSQL |
 

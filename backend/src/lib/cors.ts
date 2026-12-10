@@ -13,6 +13,9 @@ const BUILT_IN_ORIGINS = [
   'http://127.0.0.1:3000',
   'https://flow-board-mini-kanban-board-webbriks.vercel.app',
   'https://flow-board-mini-kanban-board-webbriks-*.vercel.app',
+  // The production alias Vercel assigned is shorter than the project name.
+  'https://flow-board-mini-kanban-board-webbri.vercel.app',
+  'https://flow-board-mini-kanban-board-webbri-*.vercel.app',
 ];
 
 function toMatcher(pattern: string): (origin: string) => boolean {
