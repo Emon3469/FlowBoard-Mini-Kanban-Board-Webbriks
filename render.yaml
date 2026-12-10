@@ -1,28 +1,26 @@
 # FlowBoard — Render Blueprint (Backend + Database Only)
 # Frontend deployed separately on Vercel
 # ---------------------------------------------------------------------------
-# One managed PostgreSQL database + Dockerized web service (API only).
+# One Dockerized web service (API only). The database is EXTERNAL.
 # Create with: Render Dashboard -> New -> Blueprint -> pick this repo.
 #
+# Why no Render database: free Render Postgres databases expire 30 days after
+# creation and are deleted 14 days later. When that happened, the API could no
+# longer start and the frontend showed "Cannot reach the FlowBoard API".
+# Use a free Postgres that doesn't expire (Neon or Supabase) and paste its
+# connection string into DATABASE_URL (keep ?sslmode=require on the end).
+#
 # What is wired automatically:
-#   - DATABASE_URL              -> the managed database's internal connection string
 #   - JWT_ACCESS_SECRET/REFRESH -> generated once by Render
 #   - PORT / NODE_ENV / COOKIE_SECURE
 #
 # What you must fill in when prompted (sync: false = "ask me, never overwrite"):
-#   - flowboard-api : CORS_ORIGIN, GOOGLE_API_KEY, VAPI_PUBLIC_KEY,
-#                     VAPI_PRIVATE_KEY, VAPI_ASSISTANT_ID
+#   - flowboard-api : DATABASE_URL, CORS_ORIGIN, GOOGLE_API_KEY,
+#                     VAPI_PUBLIC_KEY, VAPI_PRIVATE_KEY, VAPI_ASSISTANT_ID
 #
 # Note: NEXT_PUBLIC_API_URL is now handled by Vercel frontend deployment
 #       and should be set to your Render API URL (e.g., https://flowboard-api.onrender.com)
 #
-databases:
-  - name: flowboard-db
-    databaseName: flowboard
-    user: flowboard
-    plan: free
-    region: oregon
-
 services:
   # -------------------------------------------------------------------------
   # Backend API — Express + Prisma (Docker). Runs `prisma migrate deploy`
@@ -35,13 +33,15 @@ services:
     region: oregon
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    healthCheckPath: /health
+    # Liveness only: /health returns 503 while the database is down, which would
+    # make Render fail the deploy and keep the API offline.
+    healthCheckPath: /livez
     autoDeploy: true
     envVars:
+      # External Postgres (Neon / Supabase), e.g.
+      # postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
       - key: DATABASE_URL
-        fromDatabase:
-          name: flowboard-db
-          property: connectionString
+        sync: false
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
@@ -52,8 +52,9 @@ services:
         value: "true"
       - key: PORT
         value: "4000"
-      # Public URL of the frontend (for CORS). Set this to your Vercel frontend URL
-      # after deploying on Vercel (e.g., https://flowboard-web.vercel.app)
+      # Browser origins allowed to call the API (comma-separated, `*` wildcard
+      # allowed). Cover the production domain AND Vercel's per-deployment URLs:
+      #   https://YOUR-PROD-DOMAIN.vercel.app,https://flow-board-mini-kanban-board-webbriks-*.vercel.app
       - key: CORS_ORIGIN
         sync: false
       # Ask AI chatbot (Google Gemini). Server-side only.

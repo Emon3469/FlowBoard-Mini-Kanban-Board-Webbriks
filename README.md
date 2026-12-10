@@ -269,9 +269,16 @@ Test coverage includes: registration & password hashing, invalid login handling,
 |---|---|---|
 | **Frontend** | Vercel | [flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app](https://flow-board-mini-kanban-board-webbriks-agrxnd8gh.vercel.app/) |
 | **Backend API** | Render | `flowboard-api-jl9w.onrender.com` |
-| **Database** | Render | Managed PostgreSQL |
+| **Database** | Neon / Supabase | External PostgreSQL (free tier, no expiry) |
 
 The project ships a [`render.yaml`](render.yaml) Blueprint for one-click Render provisioning. The frontend is deployed to Vercel with `NEXT_PUBLIC_API_URL` set as a build-time environment variable.
+
+**Deployment notes**
+
+- **Database:** use an external Postgres such as Neon or Supabase. Free Render Postgres databases expire 30 days after creation, which takes the demo down.
+- **Start-up:** [`backend/scripts/docker-entrypoint.sh`](backend/scripts/docker-entrypoint.sh) retries migrations, seeds the demo data (idempotent) and always starts the API. If the database is unreachable, the API stays up and answers `503` instead of going offline.
+- **Health checks:** `GET /livez` is liveness (used by Render and Docker). `GET /health` is readiness and includes a database check.
+- **CORS:** `CORS_ORIGIN` takes a comma-separated list with `*` wildcards, so one entry covers every Vercel deployment URL, e.g. `https://flow-board-mini-kanban-board-webbriks-*.vercel.app`.
 
 ---
 

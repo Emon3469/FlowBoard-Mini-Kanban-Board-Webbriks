@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express, { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import { corsOrigin } from './lib/origins';
 import cookieParser from 'cookie-parser';
 import authRoutes from './modules/auth/auth.routes';
 import boardRoutes from './modules/boards/boards.routes';
@@ -25,28 +26,23 @@ export const app = express();
 // cookies see the real client IP / protocol.
 app.set('trust proxy', 1);
 app.use(helmet());
-// A STRING origin makes cors echo that exact value as Access-Control-Allow-Origin
-// for EVERY request — it never compares against the caller. So a browser tab on
-// http://127.0.0.1:3000 (Next's "Network" URL, a bookmark, or a LAN IP) gets an
-// ACAO that doesn't match its own origin, the browser blocks the response, and
-// the fetch dies as "Failed to fetch". Accept a comma-separated allowlist and
-// reflect the caller's origin when it matches. Requests with no Origin header
-// (curl, health checks, same-origin) are allowed.
-const allowedOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:3000')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-app.use(
-  cors({
-    origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)),
-    credentials: true,
-  }),
-);
+// Origins come from CORS_ORIGIN (comma-separated, `*` wildcards allowed); see
+// lib/origins.ts. The caller's origin is reflected only when it matches, and
+// requests with no Origin header (curl, health checks) are allowed.
+app.use(cors({ origin: corsOrigin, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, skip: (req) => req.path === '/health' }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, skip: (req) => req.path === '/health' || req.path === '/livez' }));
 
-// Health check with database status
+// Liveness: the process is up and serving HTTP. Used by Render's health check
+// and the Docker HEALTHCHECK so a database outage never takes the API offline
+// (an offline API is what the browser reports as "Cannot reach the FlowBoard API").
+app.get('/livez', (_req, res) => {
+  res.json({ data: { status: 'ok', timestamp: new Date().toISOString() } });
+});
+
+// Readiness: the API AND its database are working. Returns 503 while the
+// database is unreachable, with a message the frontend can show.
 app.get('/health', async (_req, res) => {
   try {
     // Quick database check
